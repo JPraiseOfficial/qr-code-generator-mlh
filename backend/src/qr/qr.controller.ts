@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Post,
 } from '@nestjs/common';
-import { CreateQrDto } from './dto/create-qr.dto';
+import { GenerateQrDto } from './dto/generate-qr.dto';
 import { QrService } from './qr.service';
 
 @Controller('qr')
@@ -15,10 +15,9 @@ export class QrController {
 
   @Post()
   @HttpCode(HttpStatus.OK)
-  async create(@Body() dto: CreateQrDto): Promise<{ image: string }> {
+  async create(@Body() dto: GenerateQrDto) {
     try {
-      const image = await this.qrService.toDataUrl(dto.content);
-      return { image };
+      return await this.qrService.generate(dto);
     } catch {
       throw new BadRequestException(
         'Could not generate a QR code for that content.',
