@@ -134,26 +134,6 @@ function App() {
     }
   }
 
-  async function copyLink() {
-    const link = content.trim()
-    if (!link) return
-    await navigator.clipboard.writeText(link)
-  }
-
-  async function shareLink() {
-    const link = content.trim()
-    if (!link) return
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'QR-Generate', url: link })
-      } catch {
-        // The share sheet was dismissed.
-      }
-      return
-    }
-    await navigator.clipboard.writeText(link)
-  }
-
   return (
     <div className="page">
       <header className="topbar">
@@ -186,19 +166,15 @@ function App() {
             </label>
 
             <div className="field">
-              <span id="format-label">Format</span>
-              <div className="segment" role="group" aria-labelledby="format-label">
-                {(['png', 'svg'] as const).map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={format === value ? 'on' : undefined}
-                    onClick={() => setFormat(value)}
-                  >
-                    {value.toUpperCase()}
-                  </button>
-                ))}
-              </div>
+              <label htmlFor="format">Format</label>
+              <select
+                id="format"
+                value={format}
+                onChange={(event) => setFormat(event.target.value as QrFormat)}
+              >
+                <option value="png">PNG</option>
+                <option value="svg">SVG</option>
+              </select>
             </div>
 
             <div className="field">
@@ -285,23 +261,15 @@ function App() {
                 <div className="empty">Your QR code will appear here</div>
               )}
             </div>
-            <div className="actions">
-              <button
-                type="button"
-                className="download"
-                disabled={!result}
-                onClick={() => result && downloadQr(result)}
-              >
-                <DownloadIcon />
-                Download
-              </button>
-              <button type="button" className="icon" aria-label="Copy link" onClick={() => void copyLink()}>
-                <CopyIcon />
-              </button>
-              <button type="button" className="icon" aria-label="Share link" onClick={() => void shareLink()}>
-                <ShareIcon />
-              </button>
-            </div>
+            <button
+              type="button"
+              className="download"
+              disabled={!result}
+              onClick={() => result && downloadQr(result)}
+            >
+              <DownloadIcon />
+              Download
+            </button>
           </aside>
         </section>
       </main>
@@ -355,31 +323,6 @@ function DownloadIcon() {
         strokeLinejoin="round"
         d="M12 4v10m0 0 4-4m-4 4-4-4M5 19h14"
       />
-    </svg>
-  )
-}
-
-function CopyIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        d="M6 16H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"
-      />
-    </svg>
-  )
-}
-
-function ShareIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="17" cy="6.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="17" cy="17.5" r="2.2" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path fill="none" stroke="currentColor" strokeWidth="2" d="m8 11 7-3.5M8 13l7 3.5" />
     </svg>
   )
 }
